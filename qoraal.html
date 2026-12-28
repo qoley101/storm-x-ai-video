@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qoraal Muuqaal</title>
+<style>
+body{margin:0;padding:20px;font-family:sans-serif;background:#0b0f1a;color:#fff;text-align:center}
+textarea,button,a{display:block;box-sizing:border-box;width:100%;margin:12px 0;padding:14px;border-radius:12px;border:0;font-size:1rem}
+textarea{background:#161c2d;color:#fff}
+button,a{background:#facc15;color:#000;font-weight:bold;text-decoration:none}
+canvas{width:70%;border-radius:16px;background:#000}
+</style>
+</head>
+<body>
+<h1>✍️ Qoraal → Muuqaal</h1>
+<textarea id="t" rows="4" placeholder="Qor sheekadaada"></textarea>
+<button id="b">Samee Muuqaalka</button>
+<p id="m"></p>
+<canvas id="c" width="720" height="1280"></canvas>
+<a id="d" hidden>Kaydi Muuqaalka</a>
+<script>
+const $=id=>document.getElementById(id), c=$('c'), x=c.getContext('2d');
+$('b').onclick=()=>{
+  const w=$('t').value.trim().split(/\s+/);
+  if(!w[0]){$('m').textContent='Marka hore wax qor';return}
+  if(!window.MediaRecorder||!c.captureStream){$('m').textContent='Browser-kan ma taageero. Isku day Chrome';return}
+  $('b').disabled=true; $('d').hidden=true; $('m').textContent='Waa la samaynayaa, sug...';
+  const r=new MediaRecorder(c.captureStream(30)), parts=[];
+  r.ondataavailable=e=>parts.push(e.data);
+  r.onstop=()=>{
+    $('d').href=URL.createObjectURL(new Blob(parts,{type:r.mimeType}));
+    $('d').download='qoraal.'+(r.mimeType.includes('mp4')?'mp4':'webm');
+    $('d').hidden=false; $('b').disabled=false; $('m').textContent='Waa diyaar!';
+  };
+  let start;
+  function draw(now){
+    start??=now;
+    const s=(now-start)/2000, n=Math.floor(s);
+    if(n*4>=w.length){r.stop();return}
+    x.fillStyle=`hsl(${220+n*50},60%,30%)`; x.fillRect(0,0,720,1280);
+    x.fillStyle='#fff'; x.textAlign='center';
+    x.font=`bold ${60+Math.min(s-n,0.2)*60}px sans-serif`;
+    w.slice(n*4,n*4+4).forEach((word,i)=>x.fillText(word,360,500+i*100,660));
+    requestAnimationFrame(draw);
+  }
+  r.start(); requestAnimationFrame(draw);
+};
+</script>
+</body>
+</html>
