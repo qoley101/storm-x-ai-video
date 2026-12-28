@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Samee Muuqaal</title>
+<style>
+body{margin:0;padding:20px;font-family:sans-serif;background:#0b0f1a;color:#fff;text-align:center}
+input,button,a{display:block;box-sizing:border-box;width:100%;margin:12px 0;padding:14px;border-radius:12px;border:0;font-size:1rem}
+input{background:#161c2d;color:#fff}
+button,a{background:#facc15;color:#000;font-weight:bold;text-decoration:none}
+canvas{width:70%;background:#000;border-radius:16px}
+</style>
+</head>
+<body>
+<h1>🎬 Samee Muuqaal</h1>
+<p>1. Dooro sawirro</p>
+<input id="f" type="file" accept="image/*" multiple>
+<p>2. Qor hadalka</p>
+<input id="t" placeholder="Tusaale: Maalintii yaanyada">
+<button id="b">3. Samee Muuqaalka</button>
+<p id="m"></p>
+<canvas id="c" width="720" height="1280"></canvas>
+<a id="d" hidden>Kaydi Muuqaalka</a>
+<script>
+const $=id=>document.getElementById(id), c=$('c'), x=c.getContext('2d');
+$('b').onclick=async()=>{
+  const files=[...$('f').files];
+  if(!files.length){$('m').textContent='Marka hore sawir dooro';return}
+  if(!window.MediaRecorder||!c.captureStream){$('m').textContent='Browser-kan ma taageero. Isku day Chrome';return}
+  $('b').disabled=true; $('d').hidden=true; $('m').textContent='Waa la samaynayaa, bogga ha ka bixin...';
+  try{
+    const imgs=[];
+    for(const f of files){const i=new Image();i.src=URL.createObjectURL(f);await i.decode();imgs.push(i)}
+    const r=new MediaRecorder(c.captureStream(30)), parts=[];
+    r.ondataavailable=e=>parts.push(e.data);
+    r.onstop=()=>{
+      const ext=r.mimeType.includes('mp4')?'mp4':'webm';
+      $('d').href=URL.createObjectURL(new Blob(parts,{type:r.mimeType}));
+      $('d').download='storm-x.'+ext;
+      $('d').hidden=false; $('b').disabled=false; $('m').textContent='Waa diyaar!';
+    };
+    let start;
+    function draw(now){
+      start??=now;
+      const s=(now-start)/3000, n=Math.floor(s);
+      if(n>=imgs.length){r.stop();return}
+      const i=imgs[n], k=Math.max(720/i.width,1280/i.height)*(1+(s-n)*0.1);
+      x.drawImage(i,(720-i.width*k)/2,(1280-i.height*k)/2,i.width*k,i.height*k);
+      x.font='bold 56px sans-serif';x.textAlign='center';x.lineWidth=10;
+      x.strokeStyle='#000';x.fillStyle='#fff';
+      x.strokeText($('t').value,360,1100,660);x.fillText($('t').value,360,1100,660);
+      requestAnimationFrame(draw);
+    }
+    r.start(); requestAnimationFrame(draw);
+  }catch(e){$('b').disabled=false;$('m').textContent='Sawirkaas lama furi karo, mid kale dooro'}
+};
+</script>
+</body>
+</html>
